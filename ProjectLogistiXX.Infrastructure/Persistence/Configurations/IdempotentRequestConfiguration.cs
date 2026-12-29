@@ -31,8 +31,7 @@ namespace ProjectLogistiXX.Infrastructure.Persistence.Configurations
                 .HasMaxLength(200);
 
             builder.Property(rsp => rsp.Response)
-                .IsRequired(false)
-                .HasColumnType("nvarchar(max)");
+                .IsRequired(false);
 
             builder.Property(sts => sts.Status)
                 .IsRequired()

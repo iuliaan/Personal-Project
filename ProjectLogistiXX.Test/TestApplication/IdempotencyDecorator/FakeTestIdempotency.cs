@@ -100,6 +100,8 @@ namespace ProjectLogistiXX.Test.TestApplication.IdempotencyDecorator
 
             public DbSet<IdempotentRequest> IdempotentRequests => throw new NotImplementedException();
 
+            public DbSet<RefreshToken> RefreshTokens => throw new NotImplementedException();
+
             public Task<int> SaveChangesAsync(CancellationToken cancellationToken)
             {
                 throw new NotImplementedException();

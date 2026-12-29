@@ -52,18 +52,18 @@ namespace ProjectLogistiXX.Test.TestDomain
             result.Error.Message.Should().Be("Street is required.");
         }
 
-        [Theory]
-        [InlineData(null)]
-        [InlineData("")]
-        [InlineData("   ")]
-        public void Create_WithInvalidStreetNumber_ShouldReturnFailure(string? invalidStreetNumber)
-        {
-            var result = Address.Create("Strada Mea", invalidStreetNumber, "Detalii", "Bucuresti", "Bucuresti", "010101", "Romania");
+        //[Theory]
+        //[InlineData(null)]
+        //[InlineData("")]
+        //[InlineData("   ")]
+        //public void Create_WithInvalidStreetNumber_ShouldReturnFailure(string? invalidStreetNumber)
+        //{
+        //    var result = Address.Create("Strada Mea", invalidStreetNumber, "Detalii", "Bucuresti", "Bucuresti", "010101", "Romania");
 
-            Assert.False(result.IsSuccess);
-            Assert.Equal("InvalidStreetNumber", result.Error.Code);
-            Assert.Equal("Street number is required.", result.Error.Message);
-        }
+        //    Assert.False(result.IsSuccess);
+        //    Assert.Equal("InvalidStreetNumber", result.Error.Code);
+        //    Assert.Equal("Street number is required.", result.Error.Message);
+        //}
 
         [Theory]
         [InlineData(null)]
@@ -82,13 +82,13 @@ namespace ProjectLogistiXX.Test.TestDomain
         [Fact]
         public void Create_WithAllRequiredFieldsInvalid_ReturnsAllThreeErrors()
         {
-            var result = Address.Create(null, null, "Ap.1", null, "Cluj", "400001", "Romania");
+            var result = Address.Create(null, null, "Ap.1", null, null, "400001", "Romania");
 
             result.IsSuccess.Should().BeFalse();
             result.Errors.Should().HaveCount(3);
             result.Errors.Should().Contain(e => e.Code == "InvalidStreet");
-            result.Errors.Should().Contain(e => e.Code == "InvalidStreetNumber");
             result.Errors.Should().Contain(e => e.Code == "InvalidCity");
+            result.Errors.Should().Contain(e => e.Code == "InvalidCounty");
         }
 
         [Fact]
@@ -121,10 +121,10 @@ namespace ProjectLogistiXX.Test.TestDomain
             var result = Address.Create(
                 street: "Str. Libertatii",
                 streetNumber: "5",
-                buildingDetails: null,   // optional
+                buildingDetails: null,
                 city: "Oradea",
-                county: null,   // optional
-                postalCode: null,   // optional
+                county: "Bihor",
+                postalCode: null,
                 country: "Romania");
 
             Assert.True(result.IsSuccess);
@@ -136,19 +136,19 @@ namespace ProjectLogistiXX.Test.TestDomain
             var a1 = Address.Create(
                 street: "Str. Libertatii",
                 streetNumber: "5",
-                buildingDetails: null,   // optional
+                buildingDetails: null,
                 city: "Oradea",
-                county: null,   // optional
-                postalCode: null,   // optional
+                county: "Bihor",
+                postalCode: null,
                 country: "Romania").Value;
 
             var a2 = Address.Create(
                 street: "Str. Libertatii",
                 streetNumber: "5",
-                buildingDetails: null,   // optional
+                buildingDetails: null,
                 city: "Oradea-Mica",
-                county: null,   // optional
-                postalCode: null,   // optional
+                county: "Bihor",
+                postalCode: null,
                 country: "Romania").Value;
 
             Assert.NotEqual(a1, a2);

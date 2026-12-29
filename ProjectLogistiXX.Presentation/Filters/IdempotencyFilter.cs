@@ -1,7 +1,6 @@
 ﻿using ProjectLogistiXX.Domain.Abstraction;
 using ProjectLogistiXX.Presentation.Extensions;
 using ProjectLogistiXX.SharedKernel;
-using System.Security.Claims;
 
 namespace ProjectLogistiXX.Presentation.Filters
 {
@@ -31,10 +30,6 @@ namespace ProjectLogistiXX.Presentation.Filters
             {
                 return EmptyGuid.ToProblem();
             }
-
-            var userClaim = context.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-
-            requestContext.UserId = Guid.TryParse(userClaim, out var userId) ? new UserId(userId) : null;
 
             requestContext.IdempotencyKey = new IdempotencyKeyId(parsedGuid);
 

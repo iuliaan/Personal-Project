@@ -46,9 +46,15 @@ namespace ProjectLogistiXX.Test.TestApplication.IdempotencyDecorator
             await cleanup.StartAsync(CancellationToken.None);
             try
             {
-                time.Advance(Interval); // fires the PeriodicTimer tick
+                //time.Advance(Interval); // fires the PeriodicTimer tick
 
-                await WaitUntilAsync(async () => await CountAsync(oldKeyA, oldKeyB) == 0);
+                //await WaitUntilAsync(async () => await CountAsync(oldKeyA, oldKeyB) == 0);
+
+                await WaitUntilAsync(async () =>
+                {
+                    time.Advance(Interval);
+                    return await CountAsync(oldKeyA, oldKeyB) == 0;
+                });
 
                 Assert.Equal(0, await CountAsync(oldKeyA, oldKeyB));
                 Assert.Equal(1, await CountAsync(freshKey));

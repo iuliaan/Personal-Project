@@ -1,6 +1,7 @@
 ﻿using ProjectLogistiXX.Application.Abstraction.Messaging;
 using ProjectLogistiXX.Application.Abstraction.Users.Register;
 using ProjectLogistiXX.Domain.Abstraction;
+using ProjectLogistiXX.Presentation.Authorization;
 using ProjectLogistiXX.Presentation.Extensions;
 using ProjectLogistiXX.Presentation.Filters;
 
@@ -23,6 +24,7 @@ namespace ProjectLogistiXX.Presentation.Endpoints.Users
                             : Results.Created($"/users/{result.Value}", result.Value);
                 })
                 .WithTags("Users")
+                .RequireAuthorization(Policies.AdminOnly)
                 .AddEndpointFilter<IdempotencyFilter>();
         }
     }

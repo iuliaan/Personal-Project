@@ -13,7 +13,7 @@ namespace ProjectLogistiXX.Domain.Common
 
         protected BaseEntity()
         {
-
+            CreatedAt = DateTime.UtcNow;
         }
 
         public IReadOnlyList<IDomainEvent> DomainEvents => _domainEvents.AsReadOnly();

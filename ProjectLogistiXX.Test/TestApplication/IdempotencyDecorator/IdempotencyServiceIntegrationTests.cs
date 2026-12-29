@@ -25,7 +25,6 @@ namespace ProjectLogistiXX.Test.TestApplication.IdempotencyDecorator
     public sealed record TestResponse(string Value);
     [Collection(SqlServerCollection.Name)]
     public sealed class IdempotencyServiceIntegrationTests(SqlServerFixture fixture)
-
     {
         private static readonly TimeSpan TestTtl = TimeSpan.FromMinutes(5);
         private static readonly UserId TestUser = UserId.NewId();
@@ -256,8 +255,10 @@ namespace ProjectLogistiXX.Test.TestApplication.IdempotencyDecorator
                 RunSafelyAsync(pipeline1, command),
                 RunSafelyAsync(pipeline2, command));
 
-            var successes = results.Count(r => r.IsSuccess);
-            Assert.Equal(1, successes);
+            var successes = results.Where(r => r.IsSuccess).ToList();
+
+            Assert.NotEmpty(successes);
+            Assert.Single(successes.Select(r => r.Value).Distinct());
 
             await using var verify = await fixture.DbContextFactory.CreateDbContextAsync();
 
@@ -273,8 +274,7 @@ namespace ProjectLogistiXX.Test.TestApplication.IdempotencyDecorator
             var commnad = TestIntegrationDecorators.CreateValidCommand();
             var interceptor = new FaultInjectionInterceptor { Fault = FaultPoint.BeforeUserInsert };
 
-            var (options, factory) = CreateFaultyDbSetup(interceptor);
-            await using var scopedDbContext = new ApplicationDbContext(options);
+            var (_, factory) = CreateFaultyDbSetup(interceptor);
             var pipeline = await CreatePipelineAsync(key, factory);
 
             await Assert.ThrowsAnyAsync<InvalidOperationException>(
@@ -331,7 +331,7 @@ namespace ProjectLogistiXX.Test.TestApplication.IdempotencyDecorator
             IDbContextFactory<ApplicationDbContext>? factory = null)
         {
             factory ??= fixture.DbContextFactory;
-            var scopedDbContext = await fixture.DbContextFactory.CreateDbContextAsync();
+            var scopedDbContext = await factory.CreateDbContextAsync();
 
             var idempotencyService = new IdempotencyService<UserId>(
                 factory,

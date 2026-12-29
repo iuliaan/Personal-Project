@@ -1,8 +1,7 @@
 ﻿using FluentAssertions;
-using Microsoft.AspNetCore.Identity.Data;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Testing;
 using ProjectLogistiXX.Application.Abstraction.Users.Register;
+using ProjectLogistiXX.Domain.Abstraction.Enums;
 using System.Net;
 using System.Net.Http.Json;
 
@@ -10,11 +9,13 @@ namespace ProjectLogistiXX.Test.TestWebApi.TestRegisterUser
 {
     public sealed class TestEndpointRegisterUser : IClassFixture<TestWebApplicationFactory>
     {
+        private readonly TestWebApplicationFactory _factory;
         private readonly HttpClient _client;
 
         public TestEndpointRegisterUser(TestWebApplicationFactory factory)
         {
-            _client = factory.CreateClient();
+            _factory = factory;
+            _client = factory.CreateClientWithRole(UserRole.Admin);
         }
 
         [Fact]
@@ -22,11 +23,11 @@ namespace ProjectLogistiXX.Test.TestWebApi.TestRegisterUser
         {
             var request = new
             {
-                username = "ionica_user",
-                FirstName = "Ionica",
-                LastName = "Pop",
-                Email = "ionica.pop@example.com",
-                PhoneNumber = "0753632081",
+                username = "created_user",
+                FirstName = "Created",
+                LastName = "User",
+                Email = "created.user@example.com",
+                PhoneNumber = "0747081228",
                 Password = "SecurePassword123!",
                 Address = new AddressDto(
                     "Strada Exemplu 123",
@@ -39,9 +40,62 @@ namespace ProjectLogistiXX.Test.TestWebApi.TestRegisterUser
 
             var response = await _client.PostAsJsonAsync("/users/register", request);
 
-            Assert.Equal(HttpStatusCode.Created, response.StatusCode);
-
+            response.StatusCode.Should().Be(HttpStatusCode.Created);
             response.Headers.Location.Should().NotBeNull();
+        }
+
+        [Fact]
+        public async Task RegisterUser_WithoutToken_Should_Return_Unauthorized()
+        {
+            var anonymousClient = _factory.CreateClient();
+
+            var request = new
+            {
+                Username = "anon_user",
+                FirstName = "test",
+                LastName = "example",
+                Email = "forbidden@example.com",
+                PhoneNumber = "0753000002",
+                Password = "SecurePassword123!",
+                Address = new AddressDto(
+                         "Strada Exemplu 2",
+                         "Bucharest",
+                         "Bucharest",
+                         "Romania"
+                ),
+                Role = 1
+            };
+
+            var response = await anonymousClient.PostAsJsonAsync("/users/register", request);
+
+            response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        }
+
+        [Fact]
+        public async Task RegisterUser_WithUserRole_Should_Return_Forbidden()
+        {
+            var userClient = _factory.CreateClientWithRole(UserRole.User);
+
+            var request = new
+            {
+                Username = "forbidden_user",
+                FirstName = "Test",
+                LastName = "Forbidden",
+                Email = "forbidden@example.com",
+                PhoneNumber = "0753000002",
+                Password = "SecurePassword123!",
+                Address = new AddressDto(
+                    "Strada Exemplu 2",
+                    "Bucharest",
+                    "Bucharest",
+                    "Romania"
+                ),
+                Role = 1
+            };
+
+            var response = await userClient.PostAsJsonAsync("/users/register", request);
+
+            response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
         }
 
         [Fact]
@@ -71,7 +125,7 @@ namespace ProjectLogistiXX.Test.TestWebApi.TestRegisterUser
             var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>();
 
             response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
-            content.Should().Contain("Username is required");
+            content.Should().Contain("Please specify a username");
             problem.Should().NotBeNull();
             problem.Status.Should().Be(400);
 
@@ -95,15 +149,5 @@ namespace ProjectLogistiXX.Test.TestWebApi.TestRegisterUser
             response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
             content.Should().Contain("Numarul de telefon nu poate contine litere sau simboluri");
         }
-
-        private sealed record RegisterRequest(
-            string Username,
-            string FirstName,
-            string LastName,
-            string Email,
-            string PhoneNumber,
-            string Password,
-            AddressDto Address,
-            int Role);
     }
 }

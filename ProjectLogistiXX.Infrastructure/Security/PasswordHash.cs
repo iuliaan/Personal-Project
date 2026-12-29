@@ -53,6 +53,11 @@ internal sealed class PasswordHash : IPasswordHash
             return false;
         }
 
+        if (hashData!.Iterations < MinIterations)
+        {
+            return false;
+        }
+
         var providedHash = GenerateHash(
             providedPassword,
             hashData!.Salt,

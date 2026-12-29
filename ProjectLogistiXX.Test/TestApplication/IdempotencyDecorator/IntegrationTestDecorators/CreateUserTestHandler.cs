@@ -13,12 +13,14 @@ namespace ProjectLogistiXX.Test.TestApplication.IdempotencyDecorator.Integration
     {
         public async Task<Result<TestResponse>> Handle(CreateUserTestCommand command, CancellationToken cancellationToken)
         {
+            var suffix = Guid.NewGuid().ToString("N")[..8];
+
             var userResult = User.Create(
-                username: "testUser",
-                email: Email.Create("testuser@example.com").Value,
-                phoneNumber: PhoneNumber.Create("0744123456").Value,
+                username: $"handler_{suffix}",
+                email: Email.Create($"handler_{suffix}@example.com").Value,
+                phoneNumber: PhoneNumber.Create($"07{Random.Shared.Next(10_000_000, 100_000_000)}").Value,
                 password: "test-hash",
-                address: null,
+                address: Address.Create("strada florilor", null, null, "Bucuresti", "Ilfov", null, "Romania").Value,
                 role: UserRole.Admin);
 
             dbContext.Users.Add(userResult.Value);

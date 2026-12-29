@@ -7,6 +7,8 @@ using ProjectLogistiXX.Domain.Interfaces;
 using ProjectLogistiXX.Infrastructure.Persistence;
 using ProjectLogistiXX.Infrastructure.Security;
 using ProjectLogistiXX.Infrastructure.Persistence.Services;
+using System.Text;
+using ProjectLogistiXX.Application.Abstraction.Auth;
 namespace ProjectLogistiXX.Infrastructure;
 
 public static class DependencyInjection
@@ -40,6 +42,18 @@ public static class DependencyInjection
         services.Configure<PasswordHashOptions>(options =>
             configuration.GetSection("PasswordHash").Bind(options));
         services.AddHostedService<IdempotencyCleanupService>();
+
+        services.AddOptions<JwtOptions>()
+            .Configure(options => configuration.GetSection(JwtOptions.SectionName).Bind(options))
+            .Validate(o => Encoding.UTF8.GetByteCount(o.SecretKey) >= 32,
+            "Jwt:SecretKey must be at least 32 bytes long.")
+            .Validate(o => !string.IsNullOrWhiteSpace(o.Issuer) && !string.IsNullOrWhiteSpace(o.Audience),
+            "Jwt:Issuer and Jwt:Audience are required")
+            .Validate(o => o.AccessTokenLifetime > TimeSpan.Zero && o.RefreshTokenLifetime > TimeSpan.Zero,
+            "Jwt:AccessTokenLifetime and Jwt:RefreshTokenLifetime must be greater than zero.")
+            .ValidateOnStart();
+
+        services.AddSingleton<ITokenProvider, TokenProvider>();
 
         return services;
     }

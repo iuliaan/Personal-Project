@@ -10,6 +10,8 @@ namespace ProjectLogistiXX.Application.Abstraction.Data
 
         DbSet<IdempotentRequest> IdempotentRequests { get; }
 
+        DbSet<RefreshToken> RefreshTokens { get; }
+
         Task<int> SaveChangesAsync(CancellationToken cancellationToken);
 
         Task<IDbContextTransaction> BeginTransactionAsync(CancellationToken cancellationToken = default);

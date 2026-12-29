@@ -19,7 +19,7 @@ namespace ProjectLogistiXX.Domain.Abstraction
                 return mapFunc(result.Value);
             }
 
-            return result.Error;
+            return Result<TOut>.Failure(result.Errors);
         }
 
         public static Result<TOut> Bind<TIn, TOut>(this Result<TIn> result, Func<TIn, Result<TOut>> bindFunc)
@@ -29,7 +29,7 @@ namespace ProjectLogistiXX.Domain.Abstraction
                 return bindFunc(result.Value);
             }
 
-            return result.Error;
+            return Result<TOut>.Failure(result.Errors);
         }
 
         public static Result Bind<TIn>(this Result<TIn> result, Func<TIn, Result> bindFunc)
@@ -39,48 +39,64 @@ namespace ProjectLogistiXX.Domain.Abstraction
                 return bindFunc(result.Value);
             }
 
-            return Result.Failure(result.Error);
+            return Result.Failure(result.Errors);
         }
 
         public static Result<TIn> Ensure<TIn>(this Result<TIn> result, Func<TIn, Result> validate)
         {
             if (result.IsFailure)
             {
-                return result.Error;
+                return Result<TIn>.Failure(result.Errors);
             }
 
             var validationResult = validate(result.Value);
 
             return validationResult.IsSuccess
                 ? result
-                : validationResult.Error;
+                : Result<TIn>.Failure(validationResult.Errors);
         }
 
         public static async Task<Result<TOut>> MapAsync<TIn, TOut>(this Result<TIn> result, Func<TIn, Task<TOut>> mapFunc)
         {
-            return result.IsSuccess
-                           ? await mapFunc(result.Value)
-                           : result.Error;
+  
+            if (result.IsFailure)
+            {
+                return Result<TOut>.Failure(result.Errors);
+            }
+
+            return await mapFunc(result.Value);
         }
 
         public static async Task<Result<TOut>> BindAsync<TIn, TOut>(this Result<TIn> result, Func<TIn, Task<Result<TOut>>> bindFunc)
         {
-            return result.IsSuccess
-                           ? await bindFunc(result.Value)
-                           : result.Error;
+            if (result.IsFailure)
+            {
+                return Result<TOut>.Failure(result.Errors);
+            }
+
+            return await bindFunc(result.Value);
         }
 
-        public static async Task<Result> BindAsync<TIn>(this Result<TIn> result, Func<TIn, Task<Result>> bindFunc) =>
-            result.IsSuccess
-                           ? await bindFunc(result.Value)
-                           : Result.Failure(result.Error);
+        public static async Task<Result> BindAsync<TIn>(this Result<TIn> result, Func<TIn, Task<Result>> bindFunc)
+        {
+            if (result.IsFailure)
+            {
+                return Result.Failure(result.Errors);
+            }
+
+            return await bindFunc(result.Value);
+        }
 
         public static async Task<Result> BindAsync<TIn>(this Task<Result<TIn>> resultTask, Func<TIn, Task<Result>> bindFunc)
         {
             var result = await resultTask;
-            return result.IsSuccess
-                           ? await bindFunc(result.Value)
-                           : Result.Failure(result.Error);
+
+            if (result.IsFailure)
+            {
+                return Result.Failure(result.Errors);
+            }
+
+            return await bindFunc(result.Value);
         }
 
         public static async Task<Result<TOut>> Bind<TIn, TOut>(
@@ -88,9 +104,13 @@ namespace ProjectLogistiXX.Domain.Abstraction
             Func<TIn, Result<TOut>> bindFunc)
         {
             var result = await resultTask;
-            return result.IsSuccess
-                           ? bindFunc(result.Value)
-                           : result.Error;
+
+            if (result.IsFailure)
+            {
+                return Result<TOut>.Failure(result.Errors);
+            }
+            
+            return bindFunc(result.Value);
         }
 
         public static async Task<Result<TOut>> BindAsync<TIn, TOut>(
@@ -99,9 +119,12 @@ namespace ProjectLogistiXX.Domain.Abstraction
         {
             var result = await resultTask;
 
-            return result.IsSuccess
-                           ? await bindFunc(result.Value)
-                           : result.Error;
+            if (result.IsFailure)
+            {
+                return Result<TOut>.Failure(result.Errors);
+            }
+
+            return await bindFunc(result.Value);
         }
 
 

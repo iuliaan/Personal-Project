@@ -7,23 +7,17 @@ namespace ProjectLogistiXX.Test.TestApplication.IdempotencyDecorator.Integration
     {
         public static RegisterUserCommand CreateValidCommand()
         {
+            var suffix = Guid.NewGuid().ToString("N")[..8];
+
             return new RegisterUserCommand(
-                Username: "testuser",
+                Username: $"user_{suffix}",
                 FirstName: "Test",
                 LastName: "User",
-                Email: "testuser@example.com",
-                PhoneNumber: "0753632081",
+                Email: $"user_{suffix}@example.com",
+                PhoneNumber: $"07{Random.Shared.Next(10_000_000, 100_000_000)}",
                 Password: "TestPassword123!",
-                Address: new AddressDto(
-                    "strada florilor",
-                    "Bucuresti",
-                    "Ilfov",
-                    "Romania"
-                ),
-                Role: UserRole.User
-
-
-            );
+                Address: new AddressDto("strada florilor", "Bucuresti", "Ilfov", "Romania"),
+                Role: UserRole.User);
         }
     }
 }

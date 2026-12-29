@@ -1,4 +1,5 @@
 ﻿using ProjectLogistiXX.SharedKernel;
+using System.Net.WebSockets;
 
 namespace ProjectLogistiXX.Domain.Abstraction
 {
@@ -11,7 +12,7 @@ namespace ProjectLogistiXX.Domain.Abstraction
             IsSuccess = true;
             _errors = [];
         }
-        
+
         protected ResultBase(Error error)
         {
             if (error is null)
@@ -47,14 +48,13 @@ namespace ProjectLogistiXX.Domain.Abstraction
 
         public static Result Combine(params ResultBase[] results)
         {
+            var errorList = results.Where(r => r.IsFailure).SelectMany(r => r.Errors).ToList();
 
-            foreach (var result in results)
+            if (errorList.Count > 0)
             {
-                if (result.IsFailure)
-                {
-                    return Result.Failure(result.Errors);
-                }
+                return Result.Failure(errorList);
             }
+
             return Result.Success();
         }
     }

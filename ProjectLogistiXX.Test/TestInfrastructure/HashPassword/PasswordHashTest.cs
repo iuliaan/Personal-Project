@@ -35,7 +35,7 @@ namespace ProjectLogistiXX.Test.TestInfrastructure.HashPassword
 
             Assert.Equal(4, segments.Length);
             Assert.Equal("1", segments[0]);
-            Assert.Equal("SHA256", segments[1]);
+            Assert.Equal("SHA512", segments[1]);
             Assert.False(string.IsNullOrEmpty(segments[2]));
             Assert.False(string.IsNullOrEmpty(segments[3]));
         }
